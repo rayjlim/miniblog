@@ -30,6 +30,8 @@ frontend/.htaccess.production
 
 backend/.env
 scripts/.env
+backend/config/google_token.json
 
 uploads/*/*.PNG
 backend/node_modules/*
+backend/config/*.json
