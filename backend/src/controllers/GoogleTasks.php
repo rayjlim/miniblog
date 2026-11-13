@@ -257,7 +257,22 @@ class GoogleTasks
 
         $tasks = $this->getCompletedTasksForDay($client, $taskListId, $dateToQuery);
 
-        $response->getBody()->write(print_r($tasks, true));
+        $totalItems = array_pop($tasks);
+
+        $items = [];
+        foreach ($tasks as $task) {
+            $items[] = [
+                'title' => $task['title'],
+                'due'   => $task['due'],
+            ];
+        }
+
+        $output = json_encode([
+            'tasks'      => $items,
+            'totalItems' => $totalItems,
+        ]);
+
+        $response->getBody()->write($output);
         return $response;
     }
 }
