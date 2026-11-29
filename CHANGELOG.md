@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.44.0](https://github.com/rayjlim/miniblog/compare/v2.43.0...v2.44.0) (2026-11-29)
+
+
+### Features
+
+* Upload handler return JSON exception format ([4cc6df4](https://github.com/rayjlim/miniblog/commit/4cc6df4fa728d94e93d1dbeabaad748b3ce761fe))
+
+
+### Bug Fixes
+
+* upgrade @react-oauth/google from 0.12.2 to 0.13.4 ([847028b](https://github.com/rayjlim/miniblog/commit/847028b417c3849db920cb8f330358e6555274c9))
+
 ## [2.43.0](https://github.com/rayjlim/miniblog/compare/v2.42.3...v2.43.0) (2026-04-24)
 
 
