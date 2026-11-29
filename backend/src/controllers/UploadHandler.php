@@ -106,12 +106,15 @@ class UploadHandler
             $response->getBody()->write(json_encode($reply));
             return $response->withHeader('Content-Type', 'application/json');
         } catch (UploadException $e) {
-            http_response_code(500);
             $reply = new \stdClass();
+            $reply->status = "error";
             $reply->type = $e->getType();
             $reply->message = $e->getMessage();
             $reply->targetFilePath = $targetFileFullPath;
-            echo json_encode($reply);
+            $response->getBody()->write(json_encode($reply));
+            return $response
+                ->withStatus(500)
+                ->withHeader('Content-Type', 'application/json');
         }
     }
 

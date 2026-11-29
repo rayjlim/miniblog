@@ -53,6 +53,8 @@ code {
 }
 .entries-list > article {
   list-style-type: none;
+  /* Separate consecutive entries so they do not read as one block. */
+  margin-bottom: 1.5rem;
 }
 
 .plainLink {
@@ -88,6 +90,10 @@ code {
 
 .d-flex {
   display: flex;
+}
+
+.flex-column {
+  flex-direction: column;
 }
 
 .justify-content-around {

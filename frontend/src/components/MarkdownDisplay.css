@@ -1,13 +1,18 @@
 .markdown-content {
   text-align: left;
   padding: 0 .25em .25em .25em;
+  /* Cap the line length so prose stays at a comfortable reading measure
+     instead of stretching across the full width of a wide screen. */
+  max-width: 70ch;
+  line-height: 1.6;
 }
 
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3,
 .markdown-content h4 {
-  margin-bottom: 0;
+  margin: 1.2em 0 0.5em;
+  line-height: 1.25;
 }
 
 .markdown-content h1 { font-size: 1.6em; }
@@ -18,7 +23,13 @@
 .markdown-content p,
 .markdown-content ul,
 .markdown-content ol {
-  margin-bottom: 0.1rem;
+  margin-bottom: 1em;
+}
+
+/* Rendered article images must never overflow the reading column. */
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
 }
 
 .markdown-content ul,
@@ -33,12 +44,11 @@
 .markdown-content pre {
   box-sizing: border-box;
   width: 100%;
-  margin: 0;
+  margin: 0 0 1em;
   padding: 10px;
   overflow: auto;
-  overflow-y: hidden;
   font-size: 0.8em;
-  line-height: 1.1rem;
+  line-height: 1.4;
   background: #efefef;
   border: 1px solid #777;
   color: #000;

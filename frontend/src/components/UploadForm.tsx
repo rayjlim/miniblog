@@ -45,8 +45,15 @@ const UploadForm = () => {
         headers: requestHeaders,
       });
 
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Upload failed');
+      }
       console.log(response);
       const data = await response.json();
+       if (data.status === "error") {
+        throw new Error(data.message || 'Upload failed');
+      }
       setStatus("success");
       navigate(`/media?fileName=${data.fileName}&filePath=${data.filePath}`);
     } catch (error) {

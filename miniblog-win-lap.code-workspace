@@ -15,5 +15,8 @@
 			"**/node_modules/*/**": true
 		},
 		"git.ignoreLimitWarning": true
+	},
+	"trae": {
+		"workspaceId": "196da1dbdf6bc79f3c354162fd3cd8af"
 	}
 }
