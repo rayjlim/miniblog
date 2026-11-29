@@ -39,6 +39,16 @@ const useEditForm = (entry: EntryType | null, onSuccess: (msg: string, entry: En
     setMarkdownContent(elements.content.value);
   };
 
+  const appendToContent = (text: string) => {
+    const elements = getFormElements();
+    if (!elements) return;
+
+    const content = elements.content;
+    content.value = content.value ? `${content.value}\n${text}  ` : text;
+    content.setSelectionRange(content.value.length, content.value.length);
+    setMarkdownContent(content.value);
+  };
+
   const handleSave = async () => {
     const elements = getFormElements();
     if (!elements) return;
@@ -144,6 +154,7 @@ const useEditForm = (entry: EntryType | null, onSuccess: (msg: string, entry: En
     formRef,
     markdownContent,
     textChange,
+    appendToContent,
     handleSave,
     handleDelete,
     isLoading
