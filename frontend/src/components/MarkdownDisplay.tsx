@@ -41,7 +41,6 @@ const MarkdownDisplay = ({ source }: { source: string }) => {
   const { UPLOAD_ROOT } = useSetting() as SettingsType;
   let output = '';
   try {
-    // console.log(source);
     let newText = source.replace(/<br \/>/g, '\n');
     newText = newText.replace(
       /..\/uploads/g,

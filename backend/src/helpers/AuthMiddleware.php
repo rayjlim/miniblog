@@ -123,11 +123,23 @@ class AuthMiddleware
         // foreach($headers as $key=>$val){
         //     echo $key . ': ' . $val . '<br>';
         // }
-        if (isset($headers[$tokenName])) {
-            $headerStringValue = $headers[$tokenName];
+        // HTTP header names are case-insensitive and the SAPI may normalise the
+        // casing (e.g. camelCase -> lowercase), so match the configured token
+        // name regardless of the case it arrives in.
+        $headerStringValue = null;
+        foreach ($headers as $key => $val) {
+            if (strcasecmp($key, $tokenName) === 0) {
+                $headerStringValue = $val;
+                break;
+            }
+        }
+
+        if ($headerStringValue !== null) {
+            // echo 'Has tokenName header '.$headerStringValue.'<br>';
             $decryptedString = decrypt($headerStringValue);
 
             $userObj = json_decode($decryptedString);
+            // echo 'Has userObj '.$userObj.'<br>';
             return ($userObj
                 && $userObj->userId == $_ENV['ACCESS_ID']);
         }

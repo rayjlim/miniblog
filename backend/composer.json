@@ -11,7 +11,8 @@
     "nyholm/psr7": "^1.5",
     "nyholm/psr7-server": "^1.0",
     "php-di/php-di": "^7.0",
-    "slim/psr7": "^1.6"
+    "slim/psr7": "^1.6",
+    "google/apiclient": "2.15"
   },
   "require-dev": {
     "codeception/codeception": "^5",

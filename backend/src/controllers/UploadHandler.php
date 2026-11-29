@@ -6,6 +6,7 @@ defined('ABSPATH') or exit('No direct script access allowed');
 
 use App\core\DevHelp;
 use App\core\Logger;
+use App\core\UploadException;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -44,7 +45,7 @@ class UploadHandler
         try {
             $check = getimagesize($_FILES["fileToUpload"]["tmp_name"]);
             if ($check == false) {
-                throw new Exception("File is not an image");
+                throw new UploadException("not_an_image", "File is not an image");
             }
 
             // Check if directory already exists
@@ -54,22 +55,22 @@ class UploadHandler
             }
 
             if (file_exists($targetFileFullPath)) {
-                throw new Exception(" file already exists." . "![](../uploads/"
+                throw new UploadException("file_exists", " file already exists." . "![](../uploads/"
                     . $filePath . $urlFileName . ")");
             }
 
             // Check file size
             if ($_FILES["fileToUpload"]["size"] > UPLOAD_SIZE_LIMIT) {
-                throw new Exception("Sorry, your file is too large."
+                throw new UploadException("file_too_large", "Sorry, your file is too large."
                     . $_FILES["fileToUpload"]["size"] . ' of ' . UPLOAD_SIZE_LIMIT);
             }
             // Allow certain file formats
             if (!in_array($imageFileType, $validFileExt)) {
-                throw new Exception("only JPG, JPEG, PNG & GIF files are allowed");
+                throw new UploadException("invalid_file_extension", "only JPG, JPEG, PNG & GIF files are allowed");
             }
 
             if (!move_uploaded_file($_FILES["fileToUpload"]["tmp_name"], $targetFileFullPath)) {
-                throw new Exception("Sorry, there was an error moving upload file");
+                throw new UploadException("move_failed", "Sorry, there was an error moving upload file");
             }
             chmod($targetFileFullPath, 0755);
 
@@ -104,10 +105,16 @@ class UploadHandler
             Logger::log('File Uploaded: ' . $filePath . " - " . $urlFileName);
             $response->getBody()->write(json_encode($reply));
             return $response->withHeader('Content-Type', 'application/json');
-        } catch (Exception $e) {
-            http_response_code(500);
-            echo 'Caught exception: ', $e->getMessage(), $targetDir, '\n';
-            echo 'targetFileFullPath: ', $targetFileFullPath, '\n';
+        } catch (UploadException $e) {
+            $reply = new \stdClass();
+            $reply->status = "error";
+            $reply->type = $e->getType();
+            $reply->message = $e->getMessage();
+            $reply->targetFilePath = $targetFileFullPath;
+            $response->getBody()->write(json_encode($reply));
+            return $response
+                ->withStatus(500)
+                ->withHeader('Content-Type', 'application/json');
         }
     }
 
