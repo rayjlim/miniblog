@@ -1,11 +1,10 @@
 import { RefObject, useState } from 'react';
-import { format } from 'date-fns';
 import MarkdownDisplay from './MarkdownDisplay';
 import useEditForm from '../hooks/useEditForm';
 import LocationForm from './LocationForm';
 import { EntryType } from '../Types';
 import { useSetting } from './SettingContext';
-import { FULL_DATE_FORMAT, REST_ENDPOINT } from '../constants';
+import { REST_ENDPOINT } from '../constants';
 import createHeaders from '../utils/createHeaders';
 import './EditForm.css';
 
