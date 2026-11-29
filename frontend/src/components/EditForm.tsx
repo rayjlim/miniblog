@@ -1,10 +1,11 @@
 import { RefObject, useState } from 'react';
+import { format } from 'date-fns';
 import MarkdownDisplay from './MarkdownDisplay';
 import useEditForm from '../hooks/useEditForm';
 import LocationForm from './LocationForm';
 import { EntryType } from '../Types';
 import { useSetting } from './SettingContext';
-import { REST_ENDPOINT } from '../constants';
+import { FULL_DATE_FORMAT, REST_ENDPOINT } from '../constants';
 import createHeaders from '../utils/createHeaders';
 import './EditForm.css';
 
@@ -19,6 +20,7 @@ interface TaskItem {
 }
 
 const EditForm = ({ entry, onSuccess }: EditFormProps) => {
+
   const escapedContent = entry?.content?.replace(/<br\s*\/>/g, '\n');
 
   const {
@@ -38,9 +40,13 @@ const EditForm = ({ entry, onSuccess }: EditFormProps) => {
   const [isLoadingTasks, setIsLoadingTasks] = useState(false);
 
   const fetchTasks = async () => {
+
     setIsLoadingTasks(true);
     try {
-      const response = await fetch(`${REST_ENDPOINT}/tasks/`, {
+      const dateInput = formRef.current?.querySelector('input[name="dateInput"]') as HTMLInputElement | null;
+      const date = dateInput?.value || entry?.date || '';
+      const query = new URLSearchParams({ date });
+      const response = await fetch(`${REST_ENDPOINT}/tasks/?${query}`, {
         headers: createHeaders(),
       });
       const data = await response.json();

@@ -270,6 +270,7 @@ class GoogleTasks
         $output = json_encode([
             'tasks'      => $items,
             'totalItems' => $totalItems,
+            'date'       => $dateToQuery,
         ]);
 
         $response->getBody()->write($output);
