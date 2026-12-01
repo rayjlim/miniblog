@@ -59,21 +59,21 @@ const useLocationForm = () => {
   }, []);
 
   const createNewLocation = () => {
-    if (!newCoords.current?.value) return;
-
+    const coordsInput = newCoords.current?.value.trim();
+    if (!coordsInput) return;
 
     let coordinates: string[];
     let title = newTitle.current?.value || 'place';
 
-    if (newCoords.current.value.includes('maps.apple.com')) {
-      const result = parseAppleMapsUrl(newCoords.current.value);
+    if (coordsInput.includes('maps.apple.com')) {
+      const result = parseAppleMapsUrl(coordsInput);
       if (!result) return;
       coordinates = result.coordinates;
       if (!newTitle.current?.value && result.title) {
         title = result.title;
       }
     } else {
-      const result = parseCoordinates(newCoords.current.value);
+      const result = parseCoordinates(coordsInput);
       if (!result) return;
       coordinates = result;
     }
