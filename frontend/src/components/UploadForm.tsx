@@ -13,6 +13,7 @@ const UploadForm = () => {
   const [status, setStatus] = useState<
     "initial" | "uploading" | "success" | "fail"
   >("initial");
+  const [toResize, setToResize] = useState(true);
 
   function onChangeHandler(event: any) {
     console.log(event.target.files[0]);
@@ -36,6 +37,7 @@ const UploadForm = () => {
       'filePath',
       filePath.length ? filePath : format(new Date(), 'yyyy-MM'),
     );
+    formData.append('toResize', toResize ? 'true' : 'false');
     setStatus("uploading");
     const requestHeaders = createHeaders();
     try {
@@ -51,7 +53,7 @@ const UploadForm = () => {
       }
       console.log(response);
       const data = await response.json();
-       if (data.status === "error") {
+      if (data.status === "error") {
         throw new Error(data.message || 'Upload failed');
       }
       setStatus("success");
@@ -96,6 +98,27 @@ const UploadForm = () => {
                 id="fileToUpload"
               />
             </label>
+            <div className="form-check" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <input
+                type="checkbox"
+                className="form-check-input"
+                id="toResize"
+                name="toResize"
+                checked={toResize}
+                onChange={(e) => setToResize(e.target.checked)}
+              />
+              <label className="form-check-label" htmlFor="toResize">
+                {'Resize image'}
+              </label>
+            </div>
+            <button
+              type="button"
+              className="btn btn-success btn-block"
+              onClick={() => upload()}
+              disabled={!file || status == 'uploading'}
+            >
+              Uploads
+            </button>
             {file && (
               <section>
                 File details:
@@ -107,14 +130,6 @@ const UploadForm = () => {
               </section>
             )}
           </div>
-          <button
-            type="button"
-            className="btn btn-success btn-block"
-            onClick={() => upload()}
-            disabled={!file || status == 'uploading'}
-          >
-            Upload
-          </button>
         </form>
         <Result status={status} />
       </div>

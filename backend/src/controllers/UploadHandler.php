@@ -95,6 +95,11 @@ class UploadHandler
                 }
             }
 
+            // Optionally resize the uploaded image
+            if (isset($_POST['toResize']) && filter_var($_POST['toResize'], FILTER_VALIDATE_BOOLEAN)) {
+                $this->resizer($_ENV['IMG_RESIZE_WIDTH'], $targetFileFullPath, $targetFileFullPath);
+            }
+
             $reply = new \stdClass();
             $reply->fileName = $urlFileName;
             $reply->filePath = $filePath;
