@@ -1,21 +1,14 @@
-import { RefObject, useState } from 'react';
+import { RefObject } from 'react';
 import MarkdownDisplay from './MarkdownDisplay';
 import useEditForm from '../hooks/useEditForm';
 import LocationForm from './LocationForm';
 import { EntryType } from '../Types';
 import { useSetting } from './SettingContext';
-import { REST_ENDPOINT } from '../constants';
-import createHeaders from '../utils/createHeaders';
 import './EditForm.css';
 
 interface EditFormProps {
   entry: EntryType | null;
   onSuccess: (msg: string, entry: EntryType) => void;
-}
-
-interface TaskItem {
-  title: string;
-  due: string;
 }
 
 const EditForm = ({ entry, onSuccess }: EditFormProps) => {
@@ -26,35 +19,12 @@ const EditForm = ({ entry, onSuccess }: EditFormProps) => {
     formRef,
     markdownContent,
     textChange,
-    appendToContent,
     handleSave,
     handleDelete,
     isLoading
   } = useEditForm(entry, onSuccess);
   const settings = useSetting();
   const { PREVIEW } = settings || {};
-
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [totalItems, setTotalItems] = useState(0);
-  const [isLoadingTasks, setIsLoadingTasks] = useState(false);
-
-  const fetchTasks = async () => {
-
-    setIsLoadingTasks(true);
-    try {
-      const dateInput = formRef.current?.querySelector('input[name="dateInput"]') as HTMLInputElement | null;
-      const date = dateInput?.value || entry?.date || '';
-      const query = new URLSearchParams({ date });
-      const response = await fetch(`${REST_ENDPOINT}/tasks/?${query}`, {
-        headers: createHeaders(),
-      });
-      const data = await response.json();
-      setTasks(data.tasks || []);
-      setTotalItems(data.totalItems ?? 0);
-    } finally {
-      setIsLoadingTasks(false);
-    }
-  };
 
   const changePreview = async () => {
     if (settings?.updateSetting) {
@@ -136,37 +106,6 @@ Dream */}
             >
               <i className="fa fa-ban" /> Cancel
             </button>
-          </div>
-
-          <div className="tasks-panel">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={fetchTasks}
-              disabled={isLoadingTasks}
-            >
-              <i className="fa fa-tasks" />{' '}
-              {isLoadingTasks ? 'Loading...' : 'Get Tasks'}
-            </button>
-            {tasks.length > 0 && (
-              <div className="tasks-result">
-                <p className="small">{`${totalItems} tasks`}</p>
-                <ul>
-                  {tasks.map((task, index) => (
-                    <li key={`${task.title}-${index}`}>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-secondary"
-                        onClick={() => appendToContent(task.title)}
-                      >
-                        <i className="fa fa-plus" />
-                      </button>
-                      {` ${task.title}`}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
 
           <div>

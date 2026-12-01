@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AddForm from '../components/AddForm';
 import EditForm from '../components/EditForm';
+import TasksPanel from '../components/TasksPanel';
 import { EntryType } from '../Types';
 
 const CLOSED = 0;
@@ -20,6 +21,16 @@ const AddEditForm = ({ date, entry, onSuccess }: {
     onSuccess(msg, newEntry);
   }
 
+  const appendToContent = (text: string) => {
+    const textarea = document.querySelector('textarea[name="content"]') as HTMLTextAreaElement | null;
+    if (!textarea) return;
+
+    textarea.value = textarea.value ? `${textarea.value}\n${text}
+` : text;
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
   useEffect(() => {
     setComponentMode(entry ? EDIT : CLOSED);
   }, [entry?.content]);
@@ -37,12 +48,20 @@ const AddEditForm = ({ date, entry, onSuccess }: {
         </button>
       )}
       {componentMode === ADD && (
-        <AddForm date={date} onSuccess={editDone} content="" />
+        <>
+          <AddForm date={date} onSuccess={editDone} content="" />
+          <TasksPanel date={entry?.date || date} onPickTask={appendToContent} />
+        </>
       )}
 
       {componentMode === EDIT && entry && (
-        <EditForm entry={entry} onSuccess={(msg: string, newEntry: EntryType) => editDone(msg, newEntry)} />
+        <>
+          <EditForm entry={entry} onSuccess={(msg: string, newEntry: EntryType) => editDone(msg, newEntry)} />
+          <TasksPanel date={entry?.date || date} onPickTask={appendToContent} />
+        </>
       )}
+
+
     </>
   );
 };
