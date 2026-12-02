@@ -69,6 +69,11 @@ const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
     populateLocations();
   };
 
+  const clearNewLocationInputs = () => {
+    if (newTitle.current) newTitle.current.value = '';
+    if (newCoords.current) newCoords.current.value = '';
+  };
+
   useEffect(() => {
     if (!content && !initialLocation) return;
 
@@ -169,7 +174,54 @@ const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
         ))}
       </div>
 
-      <button
+      <div className="input-group">
+        <input
+          type="text"
+          name="newLocationTitle"
+          ref={newTitle}
+          className="form-control"
+          placeholder="Title"
+        />
+        <input
+          type="text"
+          name="newLocationCoords"
+          ref={newCoords}
+          className="form-control"
+          placeholder="URL or lat, lon"
+        />
+      </div>
+
+      <div className="d-flex justify-content-between location-action-btns">
+        <button
+          type="button"
+          className="btn btn-success"
+          onClick={createNewLocation}
+        >
+          Parse
+        </button>
+        <button
+          type="button"
+          className="btn btn-warning"
+          onClick={clearNewLocationInputs}
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={getCoordinatesByBrowser}
+        >
+          Use Current Location
+        </button>
+      </div>
+      <p style={{fontSize: 'small'}}>
+        Coordinate grab instructions - In google maps
+- Press and hold location to get coordinates
+- Press and hold Home bar (bottom of screen) to get to Screen capture
+- Circle the coordinates text
+- Select Text, Copy
+      </p>
+       <button
         type="button"
         className="btn btn-secondary"
         onClick={apiLocations.length > 0 ? () => setApiLocations([]) : loadLocations}
@@ -218,47 +270,6 @@ const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
           ))}
         </div>
       )}
-
-      <div className="input-group">
-        <input
-          type="text"
-          name="newLocationTitle"
-          ref={newTitle}
-          className="form-control"
-          placeholder="Title"
-        />
-        <input
-          type="text"
-          name="newLocationCoords"
-          ref={newCoords}
-          className="form-control"
-          placeholder="URL or lat, lon"
-        />
-      </div>
-
-      <div className="d-flex justify-content-between location-action-btns">
-        <button
-          type="button"
-          className="btn btn-success"
-          onClick={createNewLocation}
-        >
-          Parse
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={getCoordinatesByBrowser}
-        >
-          Use Current Location
-        </button>
-      </div>
-      <p style={{fontSize: 'small'}}>
-        Coordinate grab instructions - In google maps
-- Press and hold location to get coordinates
-- Press and hold Home bar (bottom of screen) to get to Screen capture
-- Circle the coordinates text
-- Select Text, Copy
-      </p>
     </div>
   );
 };
