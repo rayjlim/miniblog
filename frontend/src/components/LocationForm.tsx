@@ -1,6 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import useLocationForm from '../hooks/useLocationForm';
 import { MarkerType } from '../Types';
+import { REST_ENDPOINT } from '../constants';
+import createHeaders from '../utils/createHeaders';
+import parseJsonArray from '../utils/parseJsonArray';
 
 interface LocationFormProps {
   content?: string;
@@ -8,6 +11,14 @@ interface LocationFormProps {
     title: string;
     coord: string;
   };
+}
+
+interface ApiLocation {
+  id: number;
+  title: string;
+  lat: number | string;
+  lon: number | string;
+  tag?: string | null;
 }
 
 const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
@@ -25,6 +36,43 @@ const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
     removeLocation,
     updateLocation,
   } = useLocationForm();
+
+  const [apiLocations, setApiLocations] = useState<ApiLocation[]>([]);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(false);
+
+  const loadLocations = async () => {
+    setIsLoadingLocations(true);
+    try {
+      const response = await fetch(`${REST_ENDPOINT}/api/locations/`, {
+        headers: createHeaders(),
+      });
+      const data = await response.json();
+      setApiLocations(data.locations || []);
+    } catch (e) {
+      console.error('Error loading locations:', e);
+    } finally {
+      setIsLoadingLocations(false);
+    }
+  };
+
+  const addApiLocation = (location: ApiLocation) => {
+    const textarea = locationsContent.current;
+    if (!textarea) return;
+
+    const existing = parseJsonArray(textarea.value) as MarkerType[];
+    const marker: MarkerType = {
+      title: location.title,
+      lat: Number(location.lat),
+      lng: Number(location.lon),
+    };
+    textarea.value = JSON.stringify([...existing, marker]);
+    populateLocations();
+  };
+
+  const clearNewLocationInputs = () => {
+    if (newTitle.current) newTitle.current.value = '';
+    if (newCoords.current) newCoords.current.value = '';
+  };
 
   useEffect(() => {
     if (!content && !initialLocation) return;
@@ -153,6 +201,13 @@ const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
         </button>
         <button
           type="button"
+          className="btn btn-warning"
+          onClick={clearNewLocationInputs}
+        >
+          Clear
+        </button>
+        <button
+          type="button"
           className="btn btn-primary"
           onClick={getCoordinatesByBrowser}
         >
@@ -166,6 +221,55 @@ const LocationForm = ({ content = "", initialLocation }: LocationFormProps) => {
 - Circle the coordinates text
 - Select Text, Copy
       </p>
+       <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={apiLocations.length > 0 ? () => setApiLocations([]) : loadLocations}
+        disabled={isLoadingLocations}
+      >
+        {isLoadingLocations
+          ? 'Loading...'
+          : apiLocations.length > 0
+            ? 'Close results'
+            : 'Load Saved Locations'}
+      </button>
+
+      {apiLocations.length > 0 && (
+        <div className="locations-list mb-1">
+          {apiLocations.map((location) => (
+            <div
+              key={location.id}
+              className="input-group"
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                width: '100%',
+                gap: '0.5rem'
+              }}
+            >
+              <input
+                type="text"
+                className="form-control"
+                value={location.title}
+                readOnly
+              />
+              <input
+                type="text"
+                className="form-control"
+                value={`${location.lat}, ${location.lon}`}
+                readOnly
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => addApiLocation(location)}
+              >
+                Add
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -10,6 +10,11 @@ class DependFactory
         return new \App\mysql\SmsEntriesRedbeanDAO();
     }
 
+    public function makeSmsLocationsDAO(): \App\mysql\SmsLocationsRedbeanDAO
+    {
+        return new \App\mysql\SmsLocationsRedbeanDAO();
+    }
+
     public function makeResource(): \App\dao\Resource
     {
         return new \App\dao\Resource();

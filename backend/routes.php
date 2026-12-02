@@ -11,6 +11,7 @@ use \App\controllers\Settings;
 use App\controllers\EntryHandler;
 use App\controllers\CUDHandler;
 use App\controllers\GoogleTasks;
+use App\controllers\LocationHandler;
 use App\controllers\MediaHandler;
 use App\controllers\UploadHandler;
 use App\controllers\LogHandler;
@@ -34,7 +35,6 @@ return function (App $app) {
   // app auth header, so these can't sit behind AuthMiddleware.
   $app->get('/tasks/connect', GoogleTasks::class . ":connect");
   $app->get('/tasks/callback', GoogleTasks::class . ":callback");
-  $app->get('/tasks/', GoogleTasks::class . ":showCompletedTasks");
 
   $app->group('', function (RouteCollectorProxy $group) {
     $group->any('/security', function (Request $request, Response $response, $args) {
@@ -50,6 +50,12 @@ return function (App $app) {
     $group->put('/api/posts/{id}', CUDHandler::class . ":updateEntry");
     $group->delete('/api/posts/{id}', CUDHandler::class . ':deleteEntry');
 
+    $group->get('/api/locations/', LocationHandler::class . ":listLocations");
+    $group->get('/api/locations/{id}', LocationHandler::class . ":getLocation");
+    $group->post('/api/locations/', LocationHandler::class . ":addLocation");
+    $group->put('/api/locations/{id}', LocationHandler::class . ":updateLocation");
+    $group->delete('/api/locations/{id}', LocationHandler::class . ":deleteLocation");
+
     $group->get('/media/', MediaHandler::class . ":listMedia");;
     $group->get('/media/{currentDir}', MediaHandler::class . ":listMedia");
     $group->delete('/media/', MediaHandler::class . ":deleteMedia");
@@ -64,6 +70,7 @@ return function (App $app) {
     $group->get('/logs/{logFileName}', LogHandler::class . ":getLog");
     $group->delete('/logs/{logFileName}', LogHandler::class . ":deleteLog");
 
+    $group->get('/tasks/', GoogleTasks::class . ":showCompletedTasks");
   })->add(new AuthMiddleware());
 
   $app->options('/{routes:.*}', function (Request $request, Response $response) {
