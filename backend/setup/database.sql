@@ -31,8 +31,6 @@ CREATE TABLE `sms_entries` (
   `content` text CHARACTER SET utf32 COLLATE utf32_unicode_ci NOT NULL,
   `date` date NOT NULL,
   `user_id` int(11) NOT NULL,
-  `locations` text NOT NULL
+  `locations` text NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
-ALTER TABLE `sms_entries`
-  ADD PRIMARY KEY (`id`);

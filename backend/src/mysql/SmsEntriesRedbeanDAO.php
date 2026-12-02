@@ -11,7 +11,6 @@ use App\models\ListParams;
 
 // R::debug(TRUE);
 
-
 class SmsEntriesRedbeanDAO implements SmsEntriesDAO
 {
     /**
@@ -64,7 +63,7 @@ class SmsEntriesRedbeanDAO implements SmsEntriesDAO
     /**
      * Get Entries that are from the same day of the year
      *
-     * @param  date Target date
+     * @param  object $date Target date
      */
     public function getSameDayEntries(object $date): array
     {

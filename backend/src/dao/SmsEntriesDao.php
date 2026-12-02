@@ -9,25 +9,28 @@ use App\models\ListParams;
 interface SmsEntriesDao
 {
     /**
-     * Get Domain object by primry key
+     * Get Domain object by primary key
      *
      * @param int $id primary key
      *
-     * @return array[SmsEntries]
+     * @return array
      */
     public function load(int $id): array;
 
     /**
      * Delete record from table
      *
-     * @param int Id of smsEntrie
+     * @param int $id Id of SmsEntrie
+     *
+     * @return int
      */
     public function delete(int $id): int;
 
     /**
      * Insert record to table
      *
-     * @param SmsEntrie Data for insertion
+     * @param SmsEntrie $smsEntrie SmsEntrie data for insertion
+     *
      * @return int Id of new entry
      */
     public function insert(SmsEntrie $smsEntrie): int;
@@ -35,18 +38,34 @@ interface SmsEntriesDao
     /**
      * Update record in table
      *
-     * @param SmsEntrie smsEntrie
+     * @param SmsEntrie $smsEntrie SmsEntrie data for update
+     *
+     * @return void
      */
     public function update(SmsEntrie $smsEntrie): void;
 
     /**
      * List Journal Entries
      *
-     * @param  listParams search options
+     * @param ListParams $listParams ListParams for search options
+     *
+     * @return array
      */
     public function list(ListParams $listParams): array;
 
+    /**
+     * Get entries that are from the same day of the year
+     *
+     * @param object $date Target date
+     *
+     * @return array
+     */
     public function getSameDayEntries(object $date): array;
 
+    /**
+     * Get Year and Months list of all entries
+     *
+     * @return array
+     */
     public function getYearMonths(): array;
 }
