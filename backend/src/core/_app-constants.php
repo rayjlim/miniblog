@@ -26,6 +26,7 @@ define("FILTER_UNTAGGED", 2);
 
 define('POSTS', 'sms_entries');
 define('USERS', 'sms_users');
+define('LOCATIONS', 'sms_locations');
 
 define("FULL_DATETIME_FORMAT", "Y-m-d G:i:s");
 define("YEAR_MONTH_FORMAT", "Y-m");

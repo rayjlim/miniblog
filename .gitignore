@@ -35,3 +35,4 @@ backend/config/google_token.json
 uploads/*/*.PNG
 backend/node_modules/*
 backend/config/*.json
+backend/setup/sms_locations_data.sql
