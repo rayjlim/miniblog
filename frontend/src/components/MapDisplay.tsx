@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import L, { LatLngExpression } from 'leaflet';
 import { MarkerType } from '../Types';
@@ -34,6 +34,21 @@ interface MapDisplayProps {
 const MapDisplay = ({ locations }: MapDisplayProps) => {
   const homeLocation = HOME_LOCATION ? JSON.parse(HOME_LOCATION) : null;
   const [showHome, setShowHome] = useState(true);
+  const markerRefs = useRef<Record<number, L.Marker | null>>({});
+
+  const highlightMarker = (index: number) => {
+    const marker = markerRefs.current[index];
+    if (!marker) return;
+    marker.setZIndexOffset(1000);
+    marker.openTooltip();
+  };
+
+  const unhighlightMarker = (index: number) => {
+    const marker = markerRefs.current[index];
+    if (!marker) return;
+    marker.setZIndexOffset(0);
+    marker.closeTooltip();
+  };
 
   if (!locations?.length) return <div>No Map Points found</div>;
 
@@ -41,7 +56,16 @@ const MapDisplay = ({ locations }: MapDisplayProps) => {
     (
       <>
         <ul>
-          {locations.map(location => <li key={location.title}>{location.title}</li>)}
+          {locations.map((location, index) => (
+            <li
+              key={index}
+              style={{ cursor: 'pointer' }}
+              onMouseEnter={() => highlightMarker(index)}
+              onMouseLeave={() => unhighlightMarker(index)}
+            >
+              {location.title}
+            </li>
+          ))}
         </ul>
         <div style={{ 'border': '1px solid grey', 'height': '400px', 'width': '100%' }}>
           <MapContainer center={[51.505, -0.09]} zoom={13} scrollWheelZoom={false}>
@@ -54,7 +78,11 @@ const MapDisplay = ({ locations }: MapDisplayProps) => {
               </Marker>
             )}
             {locations.map((coord, index) => (
-              <Marker key={index} position={coord}>
+              <Marker
+                key={index}
+                position={coord}
+                ref={(marker) => { markerRefs.current[index] = marker; }}
+              >
                 <Tooltip>{coord.title}</Tooltip>
               </Marker>
             ))}
