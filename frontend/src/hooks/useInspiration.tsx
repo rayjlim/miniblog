@@ -13,17 +13,29 @@ const fetchData = async (api: string) => {
 const useInspiration = () => {
   const { INSPIRATION_API, QUESTION_API } = useSetting() as SettingsType;
   const [isInspiration, setIsInspiration] = useState<boolean>(true);
-  const [random, setRandom] = useState(0);
-  const [api, setApi] = useState<string>(INSPIRATION_API);
+  const api = isInspiration ? INSPIRATION_API : QUESTION_API;
 
-  async function getByType(isInspiration = true) {
+  const { data, error, isLoading, refetch } = useQuery(
+    ["inspiration", isInspiration],
+    () => fetchData(api),
+    {
+      // Each action must trigger exactly one request. React Query's defaults
+      // refetch on window focus and retry failed requests 3 times, which made
+      // fetchData run more than once per action.
+      retry: false,
+      refetchOnWindowFocus: false,
+      enabled: api !== '',
+    }
+  );
+
+  function getByType(type = true) {
     console.log('getByType');
-    setApi(isInspiration ? INSPIRATION_API : QUESTION_API);
-    setIsInspiration(isInspiration);
-    setRandom(Math.random());
+    if (type === isInspiration) {
+      refetch();
+    } else {
+      setIsInspiration(type);
+    }
   }
-
-  const { data, error, isLoading } = useQuery(["inspiration", random], () => fetchData(api));
 
   const output = isInspiration ? `${data?.message} - ${data?.author}` : data?.prompt;
 
