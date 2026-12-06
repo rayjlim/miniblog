@@ -20,7 +20,7 @@ use App\helpers\AuthMiddleware;
 return function (App $app) {
 
   $app->get('/settings/', Settings::class);
-
+  $app->get('/calendar-api/', GoogleTasks::class . ":showCalendarEvents");
   $app->post('/ping',
     function (Request $request, Response $response) {
       $response->getBody()->write("{\"pong\":\"true\"}");
@@ -71,6 +71,7 @@ return function (App $app) {
     $group->delete('/logs/{logFileName}', LogHandler::class . ":deleteLog");
 
     $group->get('/tasks/', GoogleTasks::class . ":showCompletedTasks");
+    $group->get('/calendar/', GoogleTasks::class . ":showCalendarEvents");
   })->add(new AuthMiddleware());
 
   $app->options('/{routes:.*}', function (Request $request, Response $response) {

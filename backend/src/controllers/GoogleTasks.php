@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 use Google\Client as Google_Client;
+use Google\Service\Calendar as Google_Service_Calendar;
 use Google\Service\Tasks as Google_Service_Tasks;
 defined('ABSPATH') or exit('No direct script access allowed');
 
@@ -15,6 +16,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 class GoogleTasks
 {
     private const SCOPE = Google_Service_Tasks::TASKS_READONLY;
+    private const CALENDAR_SCOPE = Google_Service_Calendar::CALENDAR_READONLY;
     private const TOKEN_FILE = 'google_token.json';
 
     /**
@@ -56,6 +58,7 @@ class GoogleTasks
         $client = new Google_Client();
         $client->setAuthConfig($this->authConfigPath());
         $client->addScope(self::SCOPE);
+        $client->addScope(self::CALENDAR_SCOPE);
         $client->setAccessType('offline'); // request a refresh token
         return $client;
     }
@@ -241,6 +244,83 @@ class GoogleTasks
         }
     }
 
+    /**
+     * Fetch events from a Google Calendar for a specific day.
+     *
+     * @param Google_Client $client Authenticated Google Client instance
+     * @param string $calendarId The calendar ID (use 'primary' for the main calendar)
+     * @param string $targetDateStr Date string in 'YYYY-MM-DD' format (e.g., '2026-11-08')
+     * @return array List of events ordered by start time
+     */
+    function getCalendarEventsForDay($client, $calendarId, $targetDateStr)
+    {
+        $service = new Google_Service_Calendar($client);
+
+        $timezone = date_default_timezone_get();
+        try {
+            $dayStart = new \DateTimeImmutable($targetDateStr . ' 00:00:00', new \DateTimeZone($timezone));
+        } catch (\Throwable $e) {
+            Logger::log('Google Calendar invalid date: ' . $targetDateStr, array('logFilePrefix' => 'mb-google'));
+            return [];
+        }
+        $dayEnd = $dayStart->modify('+1 day');
+
+        // `singleEvents` expands recurring events into individual instances and
+        // is required by `orderBy=startTime`; timeMin/timeMax bound the query to the day.
+        $optParams = [
+            'singleEvents' => true,
+            'orderBy'      => 'startTime',
+            'timeMin'      => $dayStart->format(\DateTimeInterface::RFC3339),
+            'timeMax'      => $dayEnd->format(\DateTimeInterface::RFC3339),
+        ];
+
+        try {
+            $events = [];
+            $pageToken = null;
+
+            do {
+                if ($pageToken) {
+                    $optParams['pageToken'] = $pageToken;
+                }
+
+                $results = $service->events->listEvents($calendarId, $optParams);
+
+                foreach ($results->getItems() ?: [] as $event) {
+                    // All-day events carry `date`; timed events carry `dateTime`.
+                    $start = $event->getStart();
+                    $end = $event->getEnd();
+
+                    // A Google Task with a time is mirrored into Calendar as an
+                    // event whose description links back to tasks.google.com.
+                    // Its `eventType` is unreliable, so detect it via that link
+                    // and skip it so tasks don't leak into the events results.
+                    $description = $event->getDescription();
+                    if ($description !== null && str_contains($description, 'tasks.google.com/task/')) {
+                        continue;
+                    }
+
+                    $events[] = [
+                        'id'       => $event->getId(),
+                        'summary'  => $event->getSummary(),
+                        'location' => $event->getLocation(),
+                        'start'    => $start ? ($start->getDateTime() ?: $start->getDate()) : null,
+                        'end'      => $end ? ($end->getDateTime() ?: $end->getDate()) : null,
+                        'allDay'   => $start ? ($start->getDate() !== null) : false,
+                    ];
+                }
+
+                // Handle pagination if there are many events in a single day.
+                $pageToken = $results->getNextPageToken();
+            } while ($pageToken);
+
+            return $events;
+        } catch (\Throwable $e) {
+            Logger::log('Google Calendar fetch failed: ' . $e->getMessage(), array('logFilePrefix' => 'mb-google'));
+            echo 'Error fetching calendar events: ' . $e->getMessage();
+            return [];
+        }
+    }
+
     // --- Example Usage ---
     function showCompletedTasks(Request $request, Response $response)
     {
@@ -275,5 +355,37 @@ class GoogleTasks
 
         $response->getBody()->write($output);
         return $response;
+    }
+
+    /**
+     * HTTP handler for fetching a day's Google Calendar events.
+     *
+     * Query params: `date` (YYYY-MM-DD, default today), `calendarId` (default 'primary').
+     */
+    function showCalendarEvents(Request $request, Response $response)
+    {
+        try {
+            $client = $this->authenticatedClient();
+        } catch (\Throwable $e) {
+            Logger::log('Google Calendar auth failed: ' . $e->getMessage(), array('logFilePrefix' => 'mb-google'));
+            $response->getBody()->write($e->getMessage());
+            return $response->withStatus(500);
+        }
+
+        $params = $request->getQueryParams();
+        $calendarId = $params['calendarId'] ?? 'primary';
+        $dateToQuery = $params['date'] ?? date('Y-m-d');
+
+        $events = $this->getCalendarEventsForDay($client, $calendarId, $dateToQuery);
+
+        $output = json_encode([
+            'events'     => $events,
+            'totalItems' => count($events),
+            'date'       => $dateToQuery,
+            'calendarId' => $calendarId,
+        ]);
+
+        $response->getBody()->write($output);
+        return $response->withHeader('Content-Type', 'application/json');
     }
 }
