@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import AddForm from '../components/AddForm';
 import EditForm from '../components/EditForm';
 import TasksPanel from '../components/TasksPanel';
+import CalendarPanel from '../components/CalendarPanel';
 import { EntryType } from '../Types';
 
 const CLOSED = 0;
@@ -51,6 +52,7 @@ const AddEditForm = ({ date, entry, onSuccess }: {
         <>
           <AddForm date={date} onSuccess={editDone} content="" />
           <TasksPanel date={entry?.date || date} onPickTask={appendToContent} />
+          <CalendarPanel date={entry?.date || date} onPickEvent={appendToContent} />
         </>
       )}
 
@@ -58,6 +60,7 @@ const AddEditForm = ({ date, entry, onSuccess }: {
         <>
           <EditForm entry={entry} onSuccess={(msg: string, newEntry: EntryType) => editDone(msg, newEntry)} />
           <TasksPanel date={entry?.date || date} onPickTask={appendToContent} />
+          <CalendarPanel date={entry?.date || date} onPickEvent={appendToContent} />
         </>
       )}
 
