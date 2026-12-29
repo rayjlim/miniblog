@@ -30,13 +30,9 @@ const SearchForm = ({ params, setSearchParams }: SearchFormProps) => {
   };
 
   const setDateRange = (months: number) => {
-    const end = format(new Date(), FULL_DATE_FORMAT);
-    const start = format(
-      months === 0 ? new Date('1998-01-01') : subMonths(new Date(), months),
-      FULL_DATE_FORMAT
-    );
-    changeDate(start, 'start');
-    changeDate(end, 'end');
+    const today = new Date();
+    changeDate(months ? format(subMonths(today, months), FULL_DATE_FORMAT) : '', 'start');
+    changeDate(months ? format(today, FULL_DATE_FORMAT) : '', 'end');
   };
 
   const timeoutRef = useRef<NodeJS.Timeout>();
@@ -97,40 +93,22 @@ const SearchForm = ({ params, setSearchParams }: SearchFormProps) => {
         <div className="date-container">
           <div className="date-field">
             <label className="date-label" style={{ whiteSpace: 'nowrap' }}>Start Date:</label>
-            {startDate.current ? (
-              <input
-                type="date"
-                value={startDate.current}
-                onChange={e => changeDate(e.target.value, 'start')}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => changeDate('', 'start')}
-                className="btn link"
-              >
-                Set Start Date
-              </button>
-            )}
+            <input
+              type="date"
+              aria-label="Start Date"
+              value={startDate.current}
+              onChange={e => changeDate(e.target.value, 'start')}
+            />
           </div>
 
           <div className="date-field">
             <label className="date-label" style={{ whiteSpace: 'nowrap' }}>End Date:</label>
-            {endDate.current ? (
-              <input
-                type="date"
-                value={endDate.current}
-                onChange={e => changeDate(e.target.value, 'end')}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => changeDate(format(new Date(), FULL_DATE_FORMAT), 'end')}
-                className="btn link"
-              >
-                Set End Date
-              </button>
-            )}
+            <input
+              type="date"
+              aria-label="End Date"
+              value={endDate.current}
+              onChange={e => changeDate(e.target.value, 'end')}
+            />
           </div>
         </div>
 

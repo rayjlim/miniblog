@@ -17,7 +17,6 @@ define("ABSPATH", $getcwd . $DIR_SEP);
 define("LOGS_DIR", ABSPATH . '_logs');
 define("LOG_PREFIX", 'miniblog');
 
-define("DEFAULT_MONTHS_TO_SHOW", 3);
 define("RESULT_LIMIT_DEFAULT", 100);
 
 define("FILTER_ALL", 0);
