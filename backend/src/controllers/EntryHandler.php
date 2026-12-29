@@ -52,17 +52,10 @@ class EntryHandler
     {
         $factory = $this->container->get('Objfactory');
         $this->dao = $factory->makeSmsEntriesDAO();
-        $this->resource = $factory->makeResource();
         $reply = new \stdClass();
 
         $listObj = new ListParams();
         $listObj->loadParams($request->getQueryParams());
-
-        if ($listObj->startDate === '' && $listObj->searchParam === '') {
-            $strDescription = "-" . DEFAULT_MONTHS_TO_SHOW . " months";
-            $newStartDate = $this->resource->getDateByDescription($strDescription);
-            $listObj->startDate = !is_null($newStartDate) ? $newStartDate : '';
-        }
 
         $userId = (int)$_ENV['ACCESS_ID'];
         $listObj->userId = $userId;

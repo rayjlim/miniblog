@@ -7,7 +7,6 @@ export const STORAGE_KEY = 'MINIBLOG_TOKEN';
 export const AUTH_HEADER = 'x-app-token';
 export const ONEDAY = 0;
 export const SAMEDAY = 1;
-export const DEFAULT_SEARCH_MONTHS_BACK = 3;
 export const FILTER = {
   all: 0,
   tagged: 1,

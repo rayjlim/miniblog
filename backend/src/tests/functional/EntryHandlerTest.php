@@ -16,9 +16,6 @@ class EntryHandlerTest extends TestCase
     $container->set('Objfactory', function () {
       $creator = $this->createMock('App\helpers\DependFactory');
 
-      $resourceRef = $this->createMock('App\dao\Resource');
-      $creator->expects($this->once())->method('makeResource')->willReturn($resourceRef);
-
       $dbRef = $this->createMock('App\mysql\SmsEntriesRedbeanDAO');
       $creator->expects($this->once())->method('makeSmsEntriesDAO')->willReturn($dbRef);
       $listObj = new \App\models\ListParams();
@@ -51,8 +48,7 @@ class EntryHandlerTest extends TestCase
     $this->assertEquals($expectedParams, json_encode(json_decode($payload)->params));
   }
 
-  // TODO: test for no start date and no search param
-  function test_list_default_search(): void
+  function test_list_without_start_date_searches_all_dates(): void
   {
     $app = $this->getAppInstance();
     /** @var Container $container */
@@ -61,18 +57,10 @@ class EntryHandlerTest extends TestCase
     $container->set('Objfactory', function () {
       $creator = $this->createMock('App\helpers\DependFactory');
 
-      $resourceRef = $this->createMock('App\dao\Resource');
-      $resourceRef->expects($this->once())->method('getDateByDescription')->willReturn(date(
-        'Y-m-d',
-        strtotime('2023-08-23')
-      ));
-      $creator->expects($this->once())->method('makeResource')->willReturn($resourceRef);
-
       $dbRef = $this->createMock('App\mysql\SmsEntriesRedbeanDAO');
       $creator->expects($this->once())->method('makeSmsEntriesDAO')->willReturn($dbRef);
       $listObj = new \App\models\ListParams();
       $listObj->userId = 1;
-      $listObj->startDate = '2023-08-23';
       $listObj->endDate = '';
 
       $mockFoundEntries = [
@@ -94,7 +82,7 @@ class EntryHandlerTest extends TestCase
     ]));
     $this->assertEquals($mockFoundEntries, json_decode($payload)->entries);
 
-    $expectedParams = '{"userId":1,"searchParam":"","tags":[],"startDate":"2023-08-23","endDate":"","filterType":0,"resultsLimit":100,"excludeTags":"","location":""}';
+    $expectedParams = '{"userId":1,"searchParam":"","tags":[],"startDate":"","endDate":"","filterType":0,"resultsLimit":100,"excludeTags":"","location":""}';
     $this->assertEquals($expectedParams, json_encode(json_decode($payload)->params));
   }
 
